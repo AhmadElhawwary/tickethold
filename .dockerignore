@@ -1,0 +1,5 @@
+.git
+**/__pycache__
+e2e/node_modules
+staticfiles
+*.log

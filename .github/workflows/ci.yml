@@ -1,0 +1,47 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: tickethold }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PASSWORD: postgres
+      REDIS_URL: redis://localhost:6379/0
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      HOLD_TTL_SECONDS: "15"
+      HOLD_RATE_LIMIT: "100000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install -r requirements-dev.txt
+      - name: Unit and concurrency tests
+        run: python manage.py test tests -v 2
+      - name: Start the app and two workers
+        run: |
+          python manage.py migrate
+          gunicorn tickethold.wsgi:application --bind 127.0.0.1:8000 --workers 4 --threads 8 --worker-class gthread &
+          python manage.py run_worker &
+          python manage.py run_worker &
+          for i in $(seq 1 30); do curl -sf localhost:8000/readyz && break; sleep 1; done
+      - name: Flash-sale load test
+        run: python scripts/load_test.py --buyers 600 --concurrency 120
+      - name: Website end-to-end (jsdom)
+        working-directory: e2e
+        run: npm install && node ui_flow.mjs
+      - name: Website end-to-end (real Chromium)
+        run: |
+          python -m playwright install --with-deps chromium
+          pytest e2e/test_browser.py -v

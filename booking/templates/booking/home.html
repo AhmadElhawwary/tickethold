@@ -1,0 +1,12 @@
+{% extends "booking/base.html" %}
+{% block content %}
+<h1>Upcoming events</h1>
+<ul class="events">
+  {% for e in events %}
+  <li><a href="{% url 'event' e.id %}" data-testid="event-link"><strong>{{ e.name }}</strong></a>
+    <span>{{ e.venue }} · {{ e.starts_at|date:"D j M Y, H:i" }} UTC</span></li>
+  {% empty %}
+  <li>No events yet. Run <code>python manage.py seed_demo</code>.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

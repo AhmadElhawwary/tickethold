@@ -1,0 +1,11 @@
+{
+  "name": "tickethold-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e:dom": "node ui_flow.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}

@@ -1,0 +1,11 @@
+{% extends "booking/base.html" %}
+{% load static %}
+{% block title %}Booking confirmed · TicketHold{% endblock %}
+{% block content %}
+<div class="panel narrow" id="booking" data-booking-id="{{ booking_id }}">
+  <h1>Booking confirmed</h1>
+  <dl id="booking-details"><dt>Loading…</dt></dl>
+  <p><a href="/">Back to events</a></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'booking/booking.js' %}"></script>{% endblock %}

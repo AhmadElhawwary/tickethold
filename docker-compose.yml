@@ -1,0 +1,44 @@
+# One command to run everything: docker compose up --build
+# Then open http://localhost:8000
+x-app: &app
+  build: .
+  environment:
+    POSTGRES_HOST: db
+    POSTGRES_PASSWORD: tickethold
+    REDIS_URL: redis://redis:6379/0
+    DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+    ADMIN_TOKEN: dev-admin-token
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_started }
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: tickethold
+      POSTGRES_PASSWORD: tickethold
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      retries: 20
+    volumes: [pgdata:/var/lib/postgresql/data]
+  redis:
+    image: redis:7
+  migrate:
+    <<: *app
+    command: sh -c "python manage.py migrate && python manage.py seed_demo"
+  web:
+    <<: *app
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+  worker:
+    <<: *app
+    command: python manage.py run_worker
+    deploy: { replicas: 2 }  # two workers on purpose: SKIP LOCKED shares the work
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:

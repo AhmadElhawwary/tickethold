@@ -1,0 +1,35 @@
+{% extends "booking/base.html" %}
+{% load static %}
+{% block title %}{{ event.name }} · TicketHold{% endblock %}
+{% block content %}
+<h1>{{ event.name }}</h1>
+<p class="muted">{{ event.venue }} · {{ event.starts_at|date:"D j M Y, H:i" }} UTC</p>
+<div class="layout" id="app" data-event-id="{{ event.id }}">
+  <section>
+    <div class="stage">STAGE</div>
+    <div id="seatmap" aria-label="Seat map"></div>
+    <div class="legend"><span class="seat available"></span>Available <span class="seat selected"></span>Your pick
+      <span class="seat held"></span>Held <span class="seat sold"></span>Sold</div>
+  </section>
+  <aside class="panel">
+    <div id="step-pick">
+      <h2>Your seats</h2>
+      <p id="picked" class="muted">Click seats on the map (up to 8).</p>
+      <label>Email <input id="email" type="email" placeholder="you@example.com" autocomplete="email"></label>
+      <button id="hold-btn" disabled>Hold seats</button>
+    </div>
+    <div id="step-pay" hidden>
+      <h2>Seats held for you</h2>
+      <p id="held-list"></p>
+      <p class="timer">Time left: <strong id="countdown">--:--</strong></p>
+      <label>Test card
+        <select id="card"><option value="tok_visa">Visa ending 4242 (approves)</option>
+          <option value="tok_decline">Card that declines</option></select></label>
+      <button id="pay-btn">Pay <span id="total"></span></button>
+      <button id="release-btn" class="secondary">Release seats</button>
+    </div>
+    <div id="message" role="status"></div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'booking/app.js' %}"></script>{% endblock %}
